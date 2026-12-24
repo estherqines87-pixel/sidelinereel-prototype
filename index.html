@@ -228,7 +228,7 @@
   <section id="s3" class="hide">
     <h2>Parent view</h2>
     <p class="sub">What a family receives. If a clip still shows the wrong kid, one tap removes it and tells the coach.</p>
-    <div id="notSent" class="rule hide">Reels have not been sent yet. Go to step 2 and press “Approve and send reels”.</div>
+    <div id="notSent" class="rule hide">This week's reel is not sent yet (see step 2). Below is last week's reel. Editing, chat and badges work at any time.</div>
     <div id="parentArea" class="hide">
       <div class="panel">
         <label for="kid" style="font-size:14px;color:var(--mute)">Viewing as the parent of&nbsp;</label>
@@ -435,8 +435,8 @@ function render(){
 
   // screen 3
   el("notSent").classList.toggle("hide", sent);
-  el("parentArea").classList.toggle("hide", !sent);
-  if(sent){ renderParent(); }
+  el("parentArea").classList.remove("hide");
+  renderParent();
   drawLogs();
 }
 
@@ -451,12 +451,13 @@ function renderParent(){
   var n = parseInt(sel.value,10), first = ROSTER[n].split(" ")[0];
   var list = AUTO[n].map(function(c,i){ return {key:"a"+n+"_"+i,type:c.type,time:c.time,num:n,src:"auto"}; });
   list = list.filter(function(c){ return reported.indexOf(c.key)===-1; });
-  clips.forEach(function(c){ if(c.choice===n){ list.push({key:c.id,type:c.type,time:c.time,num:n,src:"coach"}); } });
+  clips.forEach(function(c){ if(sent && c.choice===n){ list.push({key:c.id,type:c.type,time:c.time,num:n,src:"coach"}); } });
   list=list.filter(function(c){ return cut.indexOf(c.key)===-1; });
   if(opts.goals){ list=list.filter(function(c){return c.type===START[0].type;}); }
   if(opts.short){ list=list.slice(0,2); }
   el("reelTitle").textContent = first+"'s highlight reel";
   el("reelMeta").textContent = list.length+" clip"+(list.length===1?"":"s")+" · delivered Sunday 7:00 PM";
+  if(!sent){ el("reelTitle").textContent += " (last week)"; }
   drawTimeline(list);
   if(opts.music){ el("reelMeta").textContent += T.music; }
   var box = el("reelClips"); box.innerHTML = "";
