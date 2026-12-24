@@ -164,6 +164,9 @@
   .tl-head:before{content:"";position:absolute;top:-6px;left:-5px;border:6px solid transparent;border-top-color:#ff4d3d}
   .tl-head.run{animation:tlrun 6s linear infinite}
   @keyframes tlrun{from{left:46px}to{left:calc(100% - 12px)}}
+  .msg.ot{background:#1d2740;color:var(--ink);border-radius:16px;padding:9px 14px;align-self:flex-start;max-width:85%}
+  .msg.hint{align-self:center;color:#6f7c98;font-size:13px}
+  .tabs2 button.on{background:var(--brand);border-color:var(--brand);color:#0a0e18}
 </style>
 </head>
 <body>
@@ -244,7 +247,7 @@
       <div class="chat"><h3>Badges this game<span class="tag2">Phase 2 concept</span></h3><div class="meta">Not in this release. Shown to test the idea with a small group of parents first.</div>
         <span class="badgechip">⚽ First goal</span><span class="badgechip">🤝 Team player</span><span class="badgechip">🔥 3 games in a row</span>
         <div class="bar" style="margin-top:8px"><button class="ghost" onclick="shareReel()">Share reel (+10 points)</button><button class="ghost" onclick="redeem()">Trade 30 points for a reward</button><span class="sub" style="margin:0">Points: <b id="pts">0</b></span></div></div>
-      <div class="chat"><h3>Team parents chat<span class="tag2">Phase 2 concept</span></h3><div id="teamLog" class="log"></div>
+      <div class="chat"><h3>Team parents chat<span class="tag2">Phase 2 concept</span></h3><div class="tl-tools tabs2"><button id="th_all" onclick="setThread('all')">Everyone</button><button id="th_dana" onclick="setThread('dana')">Coach Dana · 1 to 1</button><button id="th_zoe" onclick="setThread('zoe')">Zoe's mom · 1 to 1</button></div><div id="teamLog" class="log"></div>
         <div class="ask"><input id="teamIn" placeholder="Say something to the other parents" onkeydown="if(event.key==='Enter')teamSend()"><button class="primary" onclick="teamSend()">Send</button></div></div>
     </div>
   </section>
@@ -303,7 +306,7 @@ var clips, sent, reported;
 var T = {"undo_word": "undo", "ai_title": "Ask Ajaia Assistant AI", "ai_sub": "Tell Ajaia Assistant AI a fact about the game in plain words. It updates the clips for you.", "chip_absent": "#4 did not play today", "ph_coach": "Type here, for example: #4 did not play today", "send": "Send", "coach_hello": "Hi coach, I am Ajaia Assistant AI. 5 clips need you. You can tap below, or just tell me what you know.", "coach_done": "Got it. #{n} is not in today's lineup. I tagged {k} clip(s) to the other player. Please check them below. You can still change them.", "coach_none": "Got it. No waiting clips involve #{n}.", "coach_help": "Tell me a fact, like “#4 did not play today”, and I will update the clips. I never guess without you.", "p_title": "Edit by chat", "p_sub": "Tell Ajaia Assistant AI what you want. No editor needed.", "ph_parent": "Type here, for example: make it shorter", "p_hello": "Hi, I am Ajaia Assistant AI. This reel was cut automatically. Tell me how you want it.", "r_short": "Done. I kept the 2 best clips.", "r_music": "Done. I added an upbeat music track.", "r_goals": "Done. This reel now shows goals only.", "r_export": "Your reel is exported as an MP4 with the team logo, ready for any other editing app. (Demo: no real file.)", "r_undo": "Done. The reel is back to the automatic cut.", "r_help": "I can make it shorter, add music, keep only goals, export the video, or undo changes.", "music": " · music on", "ph2": "Phase 2 concept", "ph2_sub": "Not in this release. Shown to test the idea with a small group of parents first.", "badges": "Badges this game", "b1": "First goal", "b2": "Team player", "b3": "3 games in a row", "share": "Share reel (+10 points)", "points": "Points", "shared": "Shared. +10 points. Points can be traded for team rewards.", "team": "Team parents chat", "t1": "Coach Dana: Great game today, everyone!", "t2": "Zoe's mom: Did you see that save in the second half?", "ph_team": "Say something to the other parents", "you": "You: "};
 var coachLog, parentLog, teamLog, opts, points;
 function drawLog(id, arr){ var b=el(id); b.innerHTML=""; arr.forEach(function(m){ var d=document.createElement("div"); d.className="msg "+m.who; d.textContent=m.text; b.appendChild(d); }); b.scrollTop=b.scrollHeight; }
-function drawLogs(){ drawLog("coachLog",coachLog); drawLog("parentLog",parentLog); drawLog("teamLog",teamLog); drawLog("liveLog",liveLog); el("pts").textContent=points; }
+function drawLogs(){ teamLog=threads[thread]; ["all","dana","zoe"].forEach(function(k){ el("th_"+k).classList.toggle("on", k===thread); }); drawLog("coachLog",coachLog); drawLog("parentLog",parentLog); drawLog("teamLog",teamLog); drawLog("liveLog",liveLog); el("pts").textContent=points; }
 function coachSend(){ var i=el("coachIn"); if(i.value.trim()){ coachAsk(i.value.trim()); i.value=""; } }
 function coachAsk(text){
   coachLog.push({who:"me",text:text});
@@ -328,7 +331,10 @@ function parentAsk(text){
   parentLog.push({who:"ai",text:reply}); render();
 }
 function shareReel(){ points+=10; drawLogs(); toast(T.shared); }
-function teamSend(){ var i=el("teamIn"); if(i.value.trim()){ teamLog.push({who:"me",text:T.you+i.value.trim()}); i.value=""; drawLogs(); } }
+var T9 = {"all": "Everyone", "dana": "Coach Dana · 1 to 1", "zoe": "Zoe's mom · 1 to 1", "r_dana": "Coach Dana: Thanks for the message! See you at practice.", "r_zoe": "Zoe's mom: Yes! Let's sit together at the next game.", "hint_dana": "Private chat with Coach Dana. Say hi.", "hint_zoe": "Private chat with Zoe's mom. Say hi."};
+var threads, thread;
+function setThread(v){ thread=v; drawLogs(); }
+function teamSend(){ var i=el("teamIn"); if(i.value.trim()){ threads[thread].push({who:"me",text:i.value.trim()}); if(thread!=="all"){ threads[thread].push({who:"ot",text:T9["r_"+thread]}); } i.value=""; drawLogs(); } }
 
 var T4 = {"tab4": "4. Live game (pilot)", "live_h": "Live game", "live_sub": "Livestream pilot, released like a canary: a small group first, we look at the data, then we widen it. Built on an existing streaming service.", "pilot": "Pilot concept", "live": "LIVE", "match": "Ridgeline U12 Girls 2 : 1 Brightwater · 2nd half, 38:12", "watching": "watching now", "who": "Families at home, grandparents and college scouts", "copy": "Copy private link", "copied": "Private link copied. Only people with the link can watch.", "clip_it": "Save this moment to the reel", "clipped": "Saved. This moment will go into the highlight reel after the game.", "lchat": "Live chat", "l1": "Grandpa Joe: Go Maya!", "l2": "Scout (State U): Nice pass from #14.", "ph_live": "Cheer for the team", "m_title": "Edit by hand", "m_sub": "For parents who want to do it themselves. Same result as the chat.", "m_short": "Keep the 2 best clips", "m_goals": "Goals only", "m_music": "Music on / off", "m_export": "Export MP4", "m_undo": "Undo all", "redeem": "Trade 30 points for a reward", "redeemed": "Reward claimed: team sticker pack. -30 points.", "need": "You need 30 points. Share a reel to earn 10."};
 var liveLog, live;
@@ -364,7 +370,7 @@ function manualUndo(){ opts={short:false,music:false,goals:false}; cut=[]; trim=
 function resetDemo(){
   clips = START.map(function(c){ return {id:c.id,type:c.type,time:c.time,read:c.read,conf:c.conf,a:c.a,b:c.b,why:c.why,choice:null,flagged:false}; });
   sent = false; reported = [];
-  coachLog=[{who:"ai",text:T.coach_hello}]; parentLog=[{who:"ai",text:T.p_hello}]; teamLog=[{who:"ai",text:T.t1},{who:"ai",text:T.t2}]; opts={short:false,music:false,goals:false}; points=0; liveLog=[{who:"ai",text:T4.l1},{who:"ai",text:T4.l2}]; live=46; sel=null; cut=[]; trim={};
+  coachLog=[{who:"ai",text:T.coach_hello}]; parentLog=[{who:"ai",text:T.p_hello}]; threads={all:[{who:"ot",text:T.t1},{who:"ot",text:T.t2}],dana:[{who:"hint",text:T9.hint_dana}],zoe:[{who:"hint",text:T9.hint_zoe}]}; thread="all"; teamLog=threads.all; opts={short:false,music:false,goals:false}; points=0; liveLog=[{who:"ot",text:T4.l1},{who:"ot",text:T4.l2}]; live=46; sel=null; cut=[]; trim={};
   go(1);
 }
 function el(id){ return document.getElementById(id); }
