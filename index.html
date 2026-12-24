@@ -245,11 +245,11 @@
         <div class="chips"><button onclick="parentAsk(this.textContent)">Make it shorter</button><button onclick="parentAsk(this.textContent)">Add music</button><button onclick="parentAsk(this.textContent)">Only goals</button><button onclick="parentAsk(this.textContent)">Export video</button><button onclick="parentAsk(this.textContent)">Undo changes</button></div>
         <div class="ask"><input id="parentIn" placeholder="Type here, for example: make it shorter" onkeydown="if(event.key==='Enter')parentSend()"><button class="primary" onclick="parentSend()">Send</button></div></div>
       <div class="chat"><h3>Badges this game<span class="tag2">Phase 2 concept</span></h3><div class="meta">Not in this release. Shown to test the idea with a small group of parents first.</div>
-        <span class="badgechip">⚽ First goal</span><span class="badgechip">🤝 Team player</span><span class="badgechip">🔥 3 games in a row</span>
+        <div><span class="badgechip">⚽ First goal</span><span class="badgechip">🤝 Team player</span><span class="badgechip">🔥 3 games in a row</span></div>
         <div class="bar" style="margin-top:8px"><button class="ghost" onclick="shareReel()">Share reel (+10 points)</button><button class="ghost" onclick="redeem()">Trade 30 points for a reward</button><span class="sub" style="margin:0">Points: <b id="pts">0</b></span></div></div>
+    </div>
       <div class="chat"><h3>Team parents chat<span class="tag2">Phase 2 concept</span></h3><div class="tl-tools tabs2"><button id="th_all" onclick="setThread('all')">Everyone</button><button id="th_dana" onclick="setThread('dana')">Coach Dana · 1 to 1</button><button id="th_zoe" onclick="setThread('zoe')">Zoe's mom · 1 to 1</button></div><div id="teamLog" class="log"></div>
         <div class="ask"><input id="teamIn" placeholder="Say something to the other parents" onkeydown="if(event.key==='Enter')teamSend()"><button class="primary" onclick="teamSend()">Send</button></div></div>
-    </div>
   </section>
   <section id="s4" class="hide">
     <h2>Live game<span class="tag2">Pilot concept</span></h2>
