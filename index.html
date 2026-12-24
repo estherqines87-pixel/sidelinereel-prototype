@@ -80,14 +80,14 @@
   <!-- Screen 1 -->
   <section id="s1">
     <h2>Ridgeline U12 Girls vs. Brightwater · Saturday game</h2>
-    <p class="sub">Footage processed. Reels and the weekly recap go out Sunday 9:00 AM.</p>
+    <p class="sub">Footage processed. Reels and the weekly recap go out Sunday 7:00 PM.</p>
     <div class="stats">
       <div class="stat"><b>46</b><span>highlights found</span></div>
       <div class="stat"><b id="autoN">41</b><span>tagged automatically (high confidence)</span></div>
       <div class="stat"><b id="needN">5</b><span>need your review</span></div>
       <div class="stat"><b>0</b><span>guessed by the app</span></div>
     </div>
-    <div class="rule"><b>Rule:</b> the app checks the jersey number in several frames, the team colour and the lineup for this game. No face recognition. A clip is held back for review when these do not agree, when the number could match two players (like 4 and 14), or when confidence is below 85%. If you do not review a clip before Sunday 9:00 AM, it is left out of the reel. The reel still goes out on time.</div>
+    <div class="rule"><b>Rule:</b> the app checks the jersey number in several frames, the team colour and the lineup for this game. No face recognition. A clip is held back for review when these do not agree, when the number could match two players (like 4 and 14), or when confidence is below 85%. If you do not review a clip before Sunday 7:00 PM, it is left out of the reel. The reel still goes out on time.</div>
     <div id="queue"></div>
     <div class="bar">
       <button class="primary" id="next1" onclick="go(2)">Continue to check and send</button>
@@ -230,7 +230,7 @@ function render(){
   el("sConf").textContent = conf; el("sOut").textContent = out;
   el("sendBtn").disabled = sent;
   el("sendBtn").textContent = sent ? "Reels sent" : "Approve and send reels";
-  el("sendNote").textContent = sent ? "" : "You can send now, or reels go out by themselves Sunday 9:00 AM.";
+  el("sendNote").textContent = sent ? "" : "You can send now, or reels go out by themselves Sunday 7:00 PM.";
   el("sentBox").innerHTML = sent ? '<div class="okbox"><b>Sent.</b> '+(41+conf)+' clips went out in reels. '+out+' uncertain clip'+(out===1?' was':'s were')+' left out. 0 clips were guessed. Open step 3 to see what a parent gets.</div>' : "";
 
   // screen 3
@@ -252,7 +252,7 @@ function renderParent(){
   list = list.filter(function(c){ return reported.indexOf(c.key)===-1; });
   clips.forEach(function(c){ if(c.choice===n){ list.push({key:c.id,type:c.type,time:c.time,num:n,src:"coach"}); } });
   el("reelTitle").textContent = first+"'s highlight reel";
-  el("reelMeta").textContent = list.length+" clip"+(list.length===1?"":"s")+" · delivered Sunday 9:00 AM";
+  el("reelMeta").textContent = list.length+" clip"+(list.length===1?"":"s")+" · delivered Sunday 7:00 PM";
   var box = el("reelClips"); box.innerHTML = "";
   if(!list.length){ box.innerHTML = '<p class="sub">No clips in this reel right now.</p>'; }
   list.forEach(function(c){
