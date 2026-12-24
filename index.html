@@ -3,18 +3,278 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SidelineReel Prototype</title>
+<title>SidelineReel Prototype: Roster Tag Review</title>
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6fa;color:#111a2e}
-  main{text-align:center;padding:32px}
-  h1{font-size:28px;margin:0 0 8px}
-  p{color:#5a6478;margin:0}
+  :root{--ink:#111a2e;--mute:#5a6478;--line:#dfe4ee;--bg:#f4f6fa;--card:#fff;--brand:#12206b;--ok:#17794a;--okbg:#e6f5ec;--warn:#9a5b00;--warnbg:#fff4dc;--bad:#b3261e;--badbg:#fdeceb}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:var(--brand);color:#fff;padding:14px 20px}
+  header h1{font-size:18px;margin:0}
+  header p{margin:2px 0 0;font-size:13px;opacity:.8}
+  nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+  nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  nav button .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px}
+  nav .reset{margin-left:auto;color:var(--mute)}
+  main{max-width:980px;margin:0 auto;padding:20px}
+  h2{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:24px}
+  .stat span{font-size:13px;color:var(--mute)}
+  .rule{background:var(--warnbg);border:1px solid #f1d9a3;color:#5c3a00;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+  .clip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:150px 1fr;gap:16px}
+  .clip.done{border-color:#b9dfc8}
+  .thumb{height:112px;border-radius:10px;background:linear-gradient(160deg,#2f7d4f,#1d5c38);position:relative;display:grid;place-items:center;overflow:hidden}
+  .thumb:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 28px,rgba(255,255,255,.06) 28px 56px)}
+  .jersey{position:relative;width:62px;height:70px;background:#f3f5fb;border-radius:10px 10px 6px 6px;display:grid;place-items:center;font-weight:800;font-size:30px;color:#12206b;filter:blur(.9px);transform:rotate(-6deg)}
+  .time{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+  .clip h3{margin:0 0 2px;font-size:16px}
+  .meta{font-size:13px;color:var(--mute);margin-bottom:10px}
+  .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--warnbg);color:var(--warn);margin-left:6px}
+  .pill.ok{background:var(--okbg);color:var(--ok)}
+  .pill.bad{background:var(--badbg);color:var(--bad)}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .opts button:hover{border-color:var(--brand)}
+  .opts button.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+  .opts button.skip.sel{background:#5a6478;border-color:#5a6478}
+  .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .primary{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;cursor:pointer}
+  .primary:disabled{background:#b6bdd0;cursor:not-allowed}
+  .ghost{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-size:14px;cursor:pointer;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{background:#eef1f8;font-size:13px;color:var(--mute)}
+  tr:last-child td{border-bottom:0}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .okbox{background:var(--okbg);border:1px solid #b9dfc8;color:#0f5132;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+  .reelclip{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .reelclip:last-child{border-bottom:0}
+  .reelclip .thumb{height:70px}
+  .reelclip .jersey{width:40px;height:46px;font-size:20px;filter:none}
+  .report{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;color:var(--bad)}
+  select{font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111a2e;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+  .toast.show{opacity:1}
+  footer{max-width:980px;margin:0 auto;padding:8px 20px 40px;color:var(--mute);font-size:12px}
+  footer a{color:var(--mute)}
+  .hide{display:none}
+  @media(max-width:640px){.clip{grid-template-columns:1fr}.reelclip{grid-template-columns:80px 1fr}.reelclip .report{grid-column:1/-1}}
 </style>
 </head>
 <body>
+<header>
+  <h1>SidelineReel · Roster Tag Review</h1>
+  <p>Prototype. When the app is not sure which kid is in a clip, the coach decides. The app never guesses.</p>
+</header>
+<nav>
+  <button id="tab1" class="on" onclick="go(1)">1. Coach: review clips<span id="badge" class="badge"></span></button>
+  <button id="tab2" onclick="go(2)">2. Coach: check and send</button>
+  <button id="tab3" onclick="go(3)">3. Parent: my kid's reel</button>
+  <button class="reset" onclick="resetDemo()">Reset demo</button>
+</nav>
+
 <main>
-  <h1>SidelineReel Prototype</h1>
-  <p>Test page. The prototype will be published here.</p>
+  <!-- Screen 1 -->
+  <section id="s1">
+    <h2>Ridgeline U12 Girls vs. Brightwater · Saturday game</h2>
+    <p class="sub">Footage processed. Reels and the weekly recap go out Sunday 9:00 AM.</p>
+    <div class="stats">
+      <div class="stat"><b>46</b><span>highlights found</span></div>
+      <div class="stat"><b id="autoN">41</b><span>tagged automatically (high confidence)</span></div>
+      <div class="stat"><b id="needN">5</b><span>need your review</span></div>
+      <div class="stat"><b>0</b><span>guessed by the app</span></div>
+    </div>
+    <div class="rule"><b>Rule:</b> a clip goes to review when the jersey number could match two players on the roster (like 4 and 14), or when the match confidence is below 85%. If you do not review a clip before Sunday 9:00 AM, it is left out of the reel. The reel still goes out on time.</div>
+    <div id="queue"></div>
+    <div class="bar">
+      <button class="primary" id="next1" onclick="go(2)">Continue to check and send</button>
+      <span id="progress" class="sub" style="margin:0"></span>
+    </div>
+  </section>
+
+  <!-- Screen 2 -->
+  <section id="s2" class="hide">
+    <h2>Check and send</h2>
+    <p class="sub">This is what will happen to each clip you reviewed.</p>
+    <div id="sentBox"></div>
+    <table>
+      <thead><tr><th>Clip</th><th>App read</th><th>Your decision</th><th>Result</th></tr></thead>
+      <tbody id="summary"></tbody>
+    </table>
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><b id="sAuto">41</b><span>auto-tagged</span></div>
+      <div class="stat"><b id="sConf">0</b><span>confirmed by you</span></div>
+      <div class="stat"><b id="sOut">0</b><span>left out of reels</span></div>
+      <div class="stat"><b>0</b><span>guessed by the app</span></div>
+    </div>
+    <div class="bar">
+      <button class="ghost" onclick="go(1)">Back to review</button>
+      <button class="primary" id="sendBtn" onclick="sendReels()">Approve and send reels</button>
+      <span class="sub" style="margin:0" id="sendNote"></span>
+    </div>
+  </section>
+
+  <!-- Screen 3 -->
+  <section id="s3" class="hide">
+    <h2>Parent view</h2>
+    <p class="sub">What a family receives. If a clip still shows the wrong kid, one tap removes it and tells the coach.</p>
+    <div id="notSent" class="rule hide">Reels have not been sent yet. Go to step 2 and press “Approve and send reels”.</div>
+    <div id="parentArea" class="hide">
+      <div class="panel">
+        <label for="kid" style="font-size:14px;color:var(--mute)">Viewing as the parent of&nbsp;</label>
+        <select id="kid" onchange="renderParent()"></select>
+      </div>
+      <div class="panel">
+        <h3 id="reelTitle" style="margin:0 0 4px"></h3>
+        <div class="meta" id="reelMeta"></div>
+        <div id="reelClips"></div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>
+  Prototype for the Ajaia Product Manager assessment (<a href="https://ajaia.ai">https://ajaia.ai</a>). All names, games and numbers on this page are fake data. No login, nothing is saved.
+</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+var ROSTER = {
+  1:"Ava Brooks", 4:"Lily Chen", 7:"Isla Moore", 11:"Zoe Kim", 12:"Emma Scott",
+  14:"Maya Patel", 17:"Ruby Nguyen", 21:"Nora Diaz"
+};
+// Clips the app was not sure about. "truth" is only used to make the demo honest.
+var START = [
+  {id:"c1", type:"Goal",     time:"12:41", read:"14", conf:58, a:14, b:4,  why:"Second digit hidden by another player"},
+  {id:"c2", type:"Save",     time:"23:05", read:"1",  conf:61, a:1,  b:11, why:"Jersey folded, one digit or two is unclear"},
+  {id:"c3", type:"Big play", time:"31:18", read:"21", conf:64, a:21, b:12, why:"Digits may be swapped, player seen from the side"},
+  {id:"c4", type:"Goal",     time:"44:02", read:"4",  conf:55, a:4,  b:14, why:"First digit may be cut off by the frame"},
+  {id:"c5", type:"Assist",   time:"52:30", read:"17", conf:66, a:17, b:7,  why:"Motion blur on the number"}
+];
+// Clips the app tagged by itself with high confidence (fake data for the parent view).
+var AUTO = {
+  14:[{type:"Goal",time:"05:12"},{type:"Big play",time:"38:40"}],
+  4:[{type:"Assist",time:"09:55"}],
+  1:[{type:"Save",time:"17:20"},{type:"Save",time:"41:03"}],
+  11:[{type:"Goal",time:"27:44"}],
+  21:[{type:"Big play",time:"15:08"}],
+  12:[{type:"Goal",time:"49:30"}],
+  17:[{type:"Assist",time:"33:16"}],
+  7:[{type:"Big play",time:"58:01"}]
+};
+var LOOKALIKE = {14:4, 4:14, 1:11, 11:1, 21:12, 12:21, 17:7, 7:17};
+var clips, sent, reported;
+
+function resetDemo(){
+  clips = START.map(function(c){ return {id:c.id,type:c.type,time:c.time,read:c.read,conf:c.conf,a:c.a,b:c.b,why:c.why,choice:null,flagged:false}; });
+  sent = false; reported = [];
+  go(1);
+}
+function el(id){ return document.getElementById(id); }
+function nameOf(n){ return "#"+n+" "+ROSTER[n]; }
+function toast(msg){ var t=el("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(function(){t.classList.remove("show");},3200); }
+
+function go(n){
+  [1,2,3].forEach(function(i){ el("s"+i).classList.toggle("hide", i!==n); el("tab"+i).classList.toggle("on", i===n); });
+  render(); window.scrollTo(0,0);
+}
+function choose(id, val){
+  var c = clips.filter(function(x){return x.id===id;})[0];
+  c.choice = val; c.flagged = false;
+  if(sent){ toast("Saved. The family's reel is updated."); }
+  render();
+}
+function pending(){ return clips.filter(function(c){return c.choice===null;}).length; }
+
+function render(){
+  // screen 1
+  var q = el("queue"); q.innerHTML = "";
+  clips.forEach(function(c){
+    var d = document.createElement("div");
+    d.className = "clip" + (c.choice!==null ? " done" : "");
+    var state = c.choice===null ? (c.flagged ? '<span class="pill bad">Reported by a parent</span>' : '<span class="pill">Needs review</span>')
+              : (c.choice==="skip" ? '<span class="pill">Left out</span>' : '<span class="pill ok">Confirmed</span>');
+    d.innerHTML =
+      '<div class="thumb"><div class="jersey">'+c.read+'</div><span class="time">'+c.time+'</span></div>'+
+      '<div><h3>'+c.type+' at '+c.time+state+'</h3>'+
+      '<div class="meta">App read the number as <b>'+c.read+'</b> · confidence '+c.conf+'% · '+c.why+'</div>'+
+      '<div class="opts">'+
+        '<button class="'+(c.choice===c.a?'sel':'')+'" onclick="choose(\''+c.id+'\','+c.a+')">'+nameOf(c.a)+'</button>'+
+        '<button class="'+(c.choice===c.b?'sel':'')+'" onclick="choose(\''+c.id+'\','+c.b+')">'+nameOf(c.b)+'</button>'+
+        '<button class="skip '+(c.choice==="skip"?'sel':'')+'" onclick="choose(\''+c.id+'\',\'skip\')">Can\'t tell, leave it out</button>'+
+      '</div></div>';
+    q.appendChild(d);
+  });
+  var p = pending();
+  el("needN").textContent = p;
+  el("badge").textContent = p ? p : "";
+  el("badge").style.display = p ? "inline-block" : "none";
+  el("progress").textContent = p ? (p+" clip"+(p>1?"s":"")+" still need review. Unreviewed clips will be left out, not guessed.") : "All clips reviewed.";
+
+  // screen 2
+  var tb = el("summary"); tb.innerHTML = "";
+  var conf=0, out=0;
+  clips.forEach(function(c){
+    var dec, res;
+    if(c.choice===null){ dec="Not reviewed"; res='<span class="pill">Left out of every reel</span>'; out++; }
+    else if(c.choice==="skip"){ dec="Can't tell"; res='<span class="pill">Left out of every reel</span>'; out++; }
+    else { dec=nameOf(c.choice); res='<span class="pill ok">Goes into '+ROSTER[c.choice].split(" ")[0]+'\'s reel</span>'; conf++; }
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td>'+c.type+' at '+c.time+'</td><td>'+c.read+' ('+c.conf+'%)</td><td>'+dec+'</td><td>'+res+'</td>';
+    tb.appendChild(tr);
+  });
+  el("sConf").textContent = conf; el("sOut").textContent = out;
+  el("sendBtn").disabled = sent;
+  el("sendBtn").textContent = sent ? "Reels sent" : "Approve and send reels";
+  el("sendNote").textContent = sent ? "" : "You can send now, or reels go out by themselves Sunday 9:00 AM.";
+  el("sentBox").innerHTML = sent ? '<div class="okbox"><b>Sent.</b> '+(41+conf)+' clips went out in reels. '+out+' uncertain clip'+(out===1?' was':'s were')+' left out. 0 clips were guessed. Open step 3 to see what a parent gets.</div>' : "";
+
+  // screen 3
+  el("notSent").classList.toggle("hide", sent);
+  el("parentArea").classList.toggle("hide", !sent);
+  if(sent){ renderParent(); }
+}
+
+function sendReels(){ sent = true; render(); toast("Reels sent to families."); }
+
+function renderParent(){
+  var sel = el("kid");
+  if(!sel.options.length){
+    Object.keys(ROSTER).forEach(function(n){ var o=document.createElement("option"); o.value=n; o.textContent=nameOf(n); sel.appendChild(o); });
+    sel.value = "14";
+  }
+  var n = parseInt(sel.value,10), first = ROSTER[n].split(" ")[0];
+  var list = AUTO[n].map(function(c,i){ return {key:"a"+n+"_"+i,type:c.type,time:c.time,num:n,src:"auto"}; });
+  list = list.filter(function(c){ return reported.indexOf(c.key)===-1; });
+  clips.forEach(function(c){ if(c.choice===n){ list.push({key:c.id,type:c.type,time:c.time,num:n,src:"coach"}); } });
+  el("reelTitle").textContent = first+"'s highlight reel";
+  el("reelMeta").textContent = list.length+" clip"+(list.length===1?"":"s")+" · delivered Sunday 9:00 AM";
+  var box = el("reelClips"); box.innerHTML = "";
+  if(!list.length){ box.innerHTML = '<p class="sub">No clips in this reel right now.</p>'; }
+  list.forEach(function(c){
+    var d=document.createElement("div"); d.className="reelclip";
+    d.innerHTML='<div class="thumb"><div class="jersey">'+c.num+'</div><span class="time">'+c.time+'</span></div>'+
+      '<div><b>'+c.type+' at '+c.time+'</b><div class="meta" style="margin:0">'+(c.src==="coach"?"Confirmed by the coach":"Tagged automatically, high confidence")+'</div></div>'+
+      '<button class="report" onclick="reportClip(\''+c.key+'\')">Not my kid</button>';
+    box.appendChild(d);
+  });
+}
+function reportClip(key){
+  var c = clips.filter(function(x){return x.id===key;})[0];
+  if(c){ c.choice=null; c.flagged=true; }
+  else {
+    reported.push(key);
+    var n = parseInt(el("kid").value,10);
+    var idx = parseInt(key.split("_")[1],10), src = AUTO[n][idx];
+    clips.push({id:key,type:src.type,time:src.time,read:String(n),conf:91,a:n,b:LOOKALIKE[n],why:"A parent reported this clip as the wrong kid",choice:null,flagged:true});
+  }
+  render();
+  toast("Thanks. The clip is removed from the reel and sent to the coach to check.");
+}
+resetDemo();
+</script>
 </body>
 </html>
