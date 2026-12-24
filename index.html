@@ -130,6 +130,41 @@
   footer,footer a{color:#6f7c98}
   .reelclip{border-bottom:1px solid var(--line)}
 </style>
+<style id="ui2">
+  .log{scrollbar-width:thin;scrollbar-color:#34425f transparent;max-height:260px;gap:12px;padding:4px 2px}
+  .log::-webkit-scrollbar{width:8px}.log::-webkit-scrollbar-thumb{background:#34425f;border-radius:8px}.log::-webkit-scrollbar-track{background:transparent}
+  .msg{font-size:15px;line-height:1.55}
+  .msg.ai{background:transparent;padding:0 0 0 30px;max-width:100%;position:relative;color:var(--ink);font-weight:400}
+  .msg.ai:before{content:"✳";position:absolute;left:2px;top:-1px;color:#e08a5b;font-size:18px}
+  .msg.me{background:#232d47;color:var(--ink);font-weight:400;border-radius:16px;padding:9px 14px}
+  .ask{background:#0f1524;border:1px solid #34425f;border-radius:22px;padding:6px 6px 6px 18px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+  .ask:focus-within{border-color:#5a6c96}
+  .ask input{border:0;background:transparent;outline:none;padding:10px 0;font-size:15px}
+  .ask .primary{width:38px;height:38px;min-width:38px;border-radius:50%;padding:0;font-size:0;box-shadow:none;background:#e08a5b;color:#fff}
+  .ask .primary:after{content:"↑";font-size:19px;font-weight:800}
+  .chips{order:3;margin:10px 0 0}
+  .chat{display:flex;flex-direction:column}
+  .chips button{border-radius:10px;padding:7px 12px;font-weight:500;color:var(--mute)}
+  .tl-tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .tl-tools button{background:#0f1524;border:1px solid #34425f;color:var(--ink);border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer;font-weight:600}
+  .tl-tools button:hover{border-color:var(--brand);color:var(--brand)}
+  .mon{height:150px;border-radius:10px;background:repeating-linear-gradient(90deg,#1f7a45 0 30px,#1a6b3c 30px 60px);display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;position:relative;margin-top:8px;border:1px solid #000}
+  .mon small{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.7);padding:2px 8px;border-radius:6px;font-weight:600;font-size:12px}
+  .tl{background:#0b0f1a;border:1px solid #26314a;border-radius:10px;padding:8px 10px 10px 46px;position:relative;overflow:hidden}
+  .tl-ruler{display:flex;justify-content:space-between;font-size:11px;color:#6f7c98;border-bottom:1px solid #26314a;padding-bottom:4px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+  .tl-row{position:relative;height:46px;margin-bottom:6px}
+  .tl-name{position:absolute;left:-38px;top:13px;font-size:11px;font-weight:800;color:#9aa7c0;background:#18213a;border-radius:5px;padding:2px 6px}
+  .tl-track{display:flex;gap:3px;height:100%;background:#111829;border-radius:6px;padding:3px}
+  .tl-clip{background:linear-gradient(180deg,#3b6fd6,#274f9f);border:2px solid transparent;border-radius:5px;color:#fff;font-size:11px;font-weight:700;padding:4px 6px;overflow:hidden;white-space:nowrap;cursor:pointer;min-width:40px}
+  .tl-clip.sel{border-color:var(--brand);box-shadow:0 0 0 2px rgba(200,255,62,.25)}
+  .tl-clip span{display:block;font-weight:500;opacity:.8}
+  .tl-aud{flex:1;border-radius:5px;background:repeating-linear-gradient(90deg,#1e8f63 0 3px,#156b4a 3px 6px);color:#eafff5;font-size:11px;font-weight:700;padding:4px 8px;display:flex;align-items:center}
+  .tl-none{flex:1;color:#6f7c98;font-size:12px;display:flex;align-items:center;padding-left:8px}
+  .tl-head{position:absolute;top:26px;bottom:8px;left:46px;width:2px;background:#ff4d3d;pointer-events:none}
+  .tl-head:before{content:"";position:absolute;top:-6px;left:-5px;border:6px solid transparent;border-top-color:#ff4d3d}
+  .tl-head.run{animation:tlrun 6s linear infinite}
+  @keyframes tlrun{from{left:46px}to{left:calc(100% - 12px)}}
+</style>
 </head>
 <body>
 <header>
@@ -202,7 +237,7 @@
         <div id="reelClips"></div>
       </div>
       <div class="chat"><h3>Edit by hand</h3><div class="meta">For parents who want to do it themselves. Same result as the chat.</div>
-        <div class="chips"><button onclick="manual('short')">Keep the 2 best clips</button><button onclick="manual('goals')">Goals only</button><button onclick="manual('music')">Music on / off</button><button onclick="toast(T.r_export)">Export MP4</button><button onclick="parentAsk(T.undo_word)">Undo all</button></div></div>
+        <div class="mon"><span id="monTxt"></span><small id="monDur"></small></div><div class="tl-tools"><button onclick="tlPlay()">▶ Play</button><button onclick="tlTrim()">✂ Trim clip</button><button onclick="tlDelete()">🗑 Delete clip</button><button onclick="manual('music')">♪ Music</button><button onclick="manual('goals')">Goals only</button><button onclick="manual('short')">Best 2</button><button onclick="toast(T.r_export)">⬇ Export MP4</button><button onclick="manualUndo()">↺ Undo all</button></div><div class="tl"><div class="tl-ruler" id="tlRuler"></div><div class="tl-row"><span class="tl-name">V1</span><div class="tl-track" id="tlV"></div></div><div class="tl-row"><span class="tl-name">A1</span><div class="tl-track" id="tlA"></div></div><div class="tl-head" id="tlHead"></div></div></div>
       <div class="chat"><h3>Edit by chat</h3><div class="meta" style="margin:0">Tell the AI what you want. No editor needed.</div><div id="parentLog" class="log"></div>
         <div class="chips"><button onclick="parentAsk(this.textContent)">Make it shorter</button><button onclick="parentAsk(this.textContent)">Add music</button><button onclick="parentAsk(this.textContent)">Only goals</button><button onclick="parentAsk(this.textContent)">Export video</button><button onclick="parentAsk(this.textContent)">Undo changes</button></div>
         <div class="ask"><input id="parentIn" placeholder="Type here, for example: make it shorter" onkeydown="if(event.key==='Enter')parentSend()"><button class="primary" onclick="parentSend()">Send</button></div></div>
@@ -215,12 +250,18 @@
   </section>
   <section id="s4" class="hide">
     <h2>Live game<span class="tag2">Pilot concept</span></h2>
-    <p class="sub">Livestream pilot for one club. Built on an existing streaming service. Private link for families and scouts.</p>
+    <p class="sub">Livestream pilot, released like a canary: a small group first, we look at the data, then we widen it. Built on an existing streaming service.</p>
     <div class="panel">
       <div class="thumb" style="height:220px"><span class="time" style="left:10px;top:10px;bottom:auto;background:#b3261e;font-size:13px">● LIVE</span><div style="position:relative;color:#fff;font-weight:700;font-size:18px;text-align:center;padding:0 12px">Ridgeline U12 Girls 2 : 1 Brightwater · 2nd half, 38:12</div></div>
-      <div class="bar"><span><b id="viewers" style="font-size:22px">46</b> watching now</span><span class="sub" style="margin:0">Families at home 31 · Grandparents 12 · College scouts 3</span></div>
-      <div class="bar"><button class="ghost" onclick="toast(T4.copied)">Copy private link</button><button class="primary" onclick="toast(T4.clipped)">Save this moment to the reel</button></div>
+      <div class="bar"><span><b id="viewers" style="font-size:22px">46</b> watching now</span><span class="sub" style="margin:0">Families at home, grandparents and college scouts</span></div>
+      <div class="bar"><button class="primary" onclick="toast(T4.clipped)">Save this moment to the reel</button></div>
     </div>
+    <div class="panel"><h3 style="margin:0 0 8px">Canary rollout<span class="tag2">Pilot concept</span></h3>
+      <table><thead><tr><th>Stage</th><th>Who gets live games</th><th>We move on when</th></tr></thead><tbody>
+      <tr><td><span class="pill ok">Now</span> Stage 1</td><td>Ridgeline, 2 teams</td><td>Streams run without failure for 2 weekends</td></tr>
+      <tr><td>Stage 2</td><td>All Ridgeline teams</td><td>At least 30% of families watch live</td></tr>
+      <tr><td>Stage 3</td><td>5 more clubs</td><td>Clubs ask to keep it, or would pay for it</td></tr>
+      </tbody></table></div>
     <div class="chat"><h3>Live chat</h3><div id="liveLog" class="log"></div>
       <div class="ask"><input id="liveIn" placeholder="Cheer for the team" onkeydown="if(event.key==='Enter')liveSend()"><button class="primary" onclick="liveSend()">OK</button></div></div>
   </section>
@@ -278,7 +319,7 @@ function parentSend(){ var i=el("parentIn"); if(i.value.trim()){ parentAsk(i.val
 function parentAsk(text){
   parentLog.push({who:"me",text:text});
   var t=text.toLowerCase(), reply;
-  if(/undo|reset|撤销|恢复/.test(t)){ opts={short:false,music:false,goals:false}; reply=T.r_undo; }
+  if(/undo|reset|撤销|恢复/.test(t)){ opts={short:false,music:false,goals:false}; cut=[]; trim={}; sel=null; reply=T.r_undo; }
   else if(/short|短/.test(t)){ opts.short=true; reply=T.r_short; }
   else if(/music|音乐/.test(t)){ opts.music=true; reply=T.r_music; }
   else if(/goal|进球/.test(t)){ opts.goals=true; reply=T.r_goals; }
@@ -289,16 +330,41 @@ function parentAsk(text){
 function shareReel(){ points+=10; drawLogs(); toast(T.shared); }
 function teamSend(){ var i=el("teamIn"); if(i.value.trim()){ teamLog.push({who:"me",text:T.you+i.value.trim()}); i.value=""; drawLogs(); } }
 
-var T4 = {"tab4": "4. Live game (pilot)", "live_h": "Live game", "live_sub": "Livestream pilot for one club. Built on an existing streaming service. Private link for families and scouts.", "pilot": "Pilot concept", "live": "LIVE", "match": "Ridgeline U12 Girls 2 : 1 Brightwater · 2nd half, 38:12", "watching": "watching now", "who": "Families at home 31 · Grandparents 12 · College scouts 3", "copy": "Copy private link", "copied": "Private link copied. Only people with the link can watch.", "clip_it": "Save this moment to the reel", "clipped": "Saved. This moment will go into the highlight reel after the game.", "lchat": "Live chat", "l1": "Grandpa Joe: Go Maya!", "l2": "Scout (State U): Nice pass from #14.", "ph_live": "Cheer for the team", "m_title": "Edit by hand", "m_sub": "For parents who want to do it themselves. Same result as the chat.", "m_short": "Keep the 2 best clips", "m_goals": "Goals only", "m_music": "Music on / off", "m_export": "Export MP4", "m_undo": "Undo all", "redeem": "Trade 30 points for a reward", "redeemed": "Reward claimed: team sticker pack. -30 points.", "need": "You need 30 points. Share a reel to earn 10."};
+var T4 = {"tab4": "4. Live game (pilot)", "live_h": "Live game", "live_sub": "Livestream pilot, released like a canary: a small group first, we look at the data, then we widen it. Built on an existing streaming service.", "pilot": "Pilot concept", "live": "LIVE", "match": "Ridgeline U12 Girls 2 : 1 Brightwater · 2nd half, 38:12", "watching": "watching now", "who": "Families at home, grandparents and college scouts", "copy": "Copy private link", "copied": "Private link copied. Only people with the link can watch.", "clip_it": "Save this moment to the reel", "clipped": "Saved. This moment will go into the highlight reel after the game.", "lchat": "Live chat", "l1": "Grandpa Joe: Go Maya!", "l2": "Scout (State U): Nice pass from #14.", "ph_live": "Cheer for the team", "m_title": "Edit by hand", "m_sub": "For parents who want to do it themselves. Same result as the chat.", "m_short": "Keep the 2 best clips", "m_goals": "Goals only", "m_music": "Music on / off", "m_export": "Export MP4", "m_undo": "Undo all", "redeem": "Trade 30 points for a reward", "redeemed": "Reward claimed: team sticker pack. -30 points.", "need": "You need 30 points. Share a reel to earn 10."};
 var liveLog, live;
 function manual(k){ opts[k]=!opts[k]; render(); }
 function redeem(){ if(points>=30){ points-=30; drawLogs(); toast(T4.redeemed); } else { toast(T4.need); } }
 function liveSend(){ var i=el("liveIn"); if(i.value.trim()){ liveLog.push({who:"me",text:T.you+i.value.trim()}); i.value=""; drawLog("liveLog",liveLog); } }
 setInterval(function(){ if(typeof live==="number"){ live+=1; var v=el("viewers"); if(v){ v.textContent=live; } } }, 2000);
+
+var T7 = {"play": "▶ Play", "trim": "✂ Trim clip", "dele": "🗑 Delete clip", "music": "♪ Music", "goals": "Goals only", "best": "Best 2", "exp": "⬇ Export MP4", "undo": "↺ Undo all", "nomusic": "No music. Press ♪ Music to add a track.", "track": "♪ Upbeat track", "pick": "Click a clip on the timeline first.", "trimmed": "Clip trimmed to 5 seconds.", "deleted": "Clip removed from the reel.", "empty": "No clips"};
+var sel, cut, trim;
+function fmt(n){ return "0:"+(n<10?"0":"")+n; }
+function drawTimeline(list){
+  var v=el("tlV"), a=el("tlA"), total=0; v.innerHTML=""; a.innerHTML="";
+  list.forEach(function(c){
+    var d=trim[c.key]?5:8; total+=d;
+    var b=document.createElement("div"); b.className="tl-clip"+(sel===c.key?" sel":""); b.style.flex=d+" 1 0";
+    b.innerHTML=c.type+" · "+d+"s<span>#"+c.num+" · "+c.time+"</span>";
+    b.onclick=function(){ sel=c.key; render(); };
+    v.appendChild(b);
+  });
+  if(!list.length){ var e=document.createElement("div"); e.className="tl-none"; e.textContent=T7.empty; v.appendChild(e); }
+  var m=document.createElement("div"); m.className=opts.music?"tl-aud":"tl-none"; m.textContent=opts.music?T7.track:T7.nomusic; a.appendChild(m);
+  var r=el("tlRuler"); r.innerHTML="";
+  for(var i=0;i<=4;i++){ var s=document.createElement("span"); s.textContent=fmt(Math.round(total*i/4)); r.appendChild(s); }
+  var cur=list.filter(function(c){return c.key===sel;})[0]||list[0];
+  el("monTxt").textContent = cur ? ("#"+cur.num+" · "+cur.type+" · "+cur.time) : T7.empty;
+  el("monDur").textContent = fmt(total);
+}
+function tlPlay(){ el("tlHead").classList.toggle("run"); }
+function tlTrim(){ if(!sel){ toast(T7.pick); return; } trim[sel]=true; render(); toast(T7.trimmed); }
+function tlDelete(){ if(!sel){ toast(T7.pick); return; } cut.push(sel); sel=null; render(); toast(T7.deleted); }
+function manualUndo(){ opts={short:false,music:false,goals:false}; cut=[]; trim={}; sel=null; render(); }
 function resetDemo(){
   clips = START.map(function(c){ return {id:c.id,type:c.type,time:c.time,read:c.read,conf:c.conf,a:c.a,b:c.b,why:c.why,choice:null,flagged:false}; });
   sent = false; reported = [];
-  coachLog=[{who:"ai",text:T.coach_hello}]; parentLog=[{who:"ai",text:T.p_hello}]; teamLog=[{who:"ai",text:T.t1},{who:"ai",text:T.t2}]; opts={short:false,music:false,goals:false}; points=0; liveLog=[{who:"ai",text:T4.l1},{who:"ai",text:T4.l2}]; live=46;
+  coachLog=[{who:"ai",text:T.coach_hello}]; parentLog=[{who:"ai",text:T.p_hello}]; teamLog=[{who:"ai",text:T.t1},{who:"ai",text:T.t2}]; opts={short:false,music:false,goals:false}; points=0; liveLog=[{who:"ai",text:T4.l1},{who:"ai",text:T4.l2}]; live=46; sel=null; cut=[]; trim={};
   go(1);
 }
 function el(id){ return document.getElementById(id); }
@@ -380,10 +446,12 @@ function renderParent(){
   var list = AUTO[n].map(function(c,i){ return {key:"a"+n+"_"+i,type:c.type,time:c.time,num:n,src:"auto"}; });
   list = list.filter(function(c){ return reported.indexOf(c.key)===-1; });
   clips.forEach(function(c){ if(c.choice===n){ list.push({key:c.id,type:c.type,time:c.time,num:n,src:"coach"}); } });
+  list=list.filter(function(c){ return cut.indexOf(c.key)===-1; });
   if(opts.goals){ list=list.filter(function(c){return c.type===START[0].type;}); }
   if(opts.short){ list=list.slice(0,2); }
   el("reelTitle").textContent = first+"'s highlight reel";
   el("reelMeta").textContent = list.length+" clip"+(list.length===1?"":"s")+" · delivered Sunday 7:00 PM";
+  drawTimeline(list);
   if(opts.music){ el("reelMeta").textContent += T.music; }
   var box = el("reelClips"); box.innerHTML = "";
   if(!list.length){ box.innerHTML = '<p class="sub">No clips in this reel right now.</p>'; }
