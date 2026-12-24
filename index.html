@@ -87,7 +87,7 @@
       <div class="stat"><b id="needN">5</b><span>need your review</span></div>
       <div class="stat"><b>0</b><span>guessed by the app</span></div>
     </div>
-    <div class="rule"><b>Rule:</b> a clip goes to review when the jersey number could match two players on the roster (like 4 and 14), or when the match confidence is below 85%. If you do not review a clip before Sunday 9:00 AM, it is left out of the reel. The reel still goes out on time.</div>
+    <div class="rule"><b>Rule:</b> the app checks the jersey number in several frames, the team colour and the lineup for this game. No face recognition. A clip is held back for review when these do not agree, when the number could match two players (like 4 and 14), or when confidence is below 85%. If you do not review a clip before Sunday 9:00 AM, it is left out of the reel. The reel still goes out on time.</div>
     <div id="queue"></div>
     <div class="bar">
       <button class="primary" id="next1" onclick="go(2)">Continue to check and send</button>
@@ -201,6 +201,7 @@ function render(){
       '<div class="thumb"><div class="jersey">'+c.read+'</div><span class="time">'+c.time+'</span></div>'+
       '<div><h3>'+c.type+' at '+c.time+state+'</h3>'+
       '<div class="meta">App read the number as <b>'+c.read+'</b> · confidence '+c.conf+'% · '+c.why+'</div>'+
+      '<div class="meta">Checked 3 ways: number in several frames <b>did not agree</b> · team colour matches · both players are on the lineup today. Held back for you.</div>'+
       '<div class="opts">'+
         '<button class="'+(c.choice===c.a?'sel':'')+'" onclick="choose(\''+c.id+'\','+c.a+')">'+nameOf(c.a)+'</button>'+
         '<button class="'+(c.choice===c.b?'sel':'')+'" onclick="choose(\''+c.id+'\','+c.b+')">'+nameOf(c.b)+'</button>'+
