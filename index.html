@@ -235,6 +235,7 @@
         <select id="kid" onchange="renderParent()"></select>
       </div>
       <div class="panel">
+        <div class="meta" style="margin:0 0 4px;text-transform:uppercase;letter-spacing:.4px;font-weight:700">My reels</div><div class="tl-tools tabs2" id="weeks" style="margin-top:0"></div>
         <h3 id="reelTitle" style="margin:0 0 4px"></h3>
         <div class="meta" id="reelMeta"></div>
         <div id="reelClips"></div>
@@ -370,7 +371,7 @@ function manualUndo(){ opts={short:false,music:false,goals:false}; cut=[]; trim=
 function resetDemo(){
   clips = START.map(function(c){ return {id:c.id,type:c.type,time:c.time,read:c.read,conf:c.conf,a:c.a,b:c.b,why:c.why,choice:null,flagged:false}; });
   sent = false; reported = [];
-  coachLog=[{who:"ai",text:T.coach_hello}]; parentLog=[{who:"ai",text:T.p_hello}]; threads={all:[{who:"ot",text:T.t1},{who:"ot",text:T.t2}],dana:[{who:"hint",text:T9.hint_dana}],zoe:[{who:"hint",text:T9.hint_zoe}]}; thread="all"; teamLog=threads.all; opts={short:false,music:false,goals:false}; points=0; liveLog=[{who:"ot",text:T4.l1},{who:"ot",text:T4.l2}]; live=46; sel=null; cut=[]; trim={};
+  coachLog=[{who:"ai",text:T.coach_hello}]; parentLog=[{who:"ai",text:T.p_hello}]; threads={all:[{who:"ot",text:T.t1},{who:"ot",text:T.t2}],dana:[{who:"hint",text:T9.hint_dana}],zoe:[{who:"hint",text:T9.hint_zoe}]}; thread="all"; teamLog=threads.all; opts={short:false,music:false,goals:false}; points=0; liveLog=[{who:"ot",text:T4.l1},{who:"ot",text:T4.l2}]; live=46; sel=null; cut=[]; trim={}; week=null;
   go(1);
 }
 function el(id){ return document.getElementById(id); }
@@ -440,7 +441,14 @@ function render(){
   drawLogs();
 }
 
-function sendReels(){ sent = true; render(); toast("Reels sent to families."); }
+
+var T11 = {"h": "My reels", "w": ["This week · vs. Brightwater", "Last week · vs. Cobblestone", "2 weeks ago · vs. Lakeside"], "notyet": "This week's reel is not sent yet. The coach sends it in step 2.", "rep": "Thanks. The clip is removed from the reel and sent to the coach to check."};
+var week;
+function curWeek(){ var w=(week===null||week===undefined)?(sent?0:1):week; if(w===0&&!sent){ w=1; } return w; }
+function setWeek(i){ if(i===0&&!sent){ toast(T11.notyet); return; } week=i; sel=null; render(); }
+function shiftT(t,w){ var p=t.split(":"), m=(parseInt(p[0],10)+w*4)%60; return (m<10?"0":"")+m+":"+p[1]; }
+function drawWeeks(){ var h="", w=curWeek(); for(var i=0;i<3;i++){ h+='<button class="'+(i===w?"on":"")+'" onclick="setWeek('+i+')">'+T11.w[i]+'</button>'; } el("weeks").innerHTML=h; }
+function sendReels(){ week = null; sent = true; render(); toast("Reels sent to families."); }
 
 function renderParent(){
   var sel = el("kid");
@@ -452,12 +460,13 @@ function renderParent(){
   var list = AUTO[n].map(function(c,i){ return {key:"a"+n+"_"+i,type:c.type,time:c.time,num:n,src:"auto"}; });
   list = list.filter(function(c){ return reported.indexOf(c.key)===-1; });
   clips.forEach(function(c){ if(sent && c.choice===n){ list.push({key:c.id,type:c.type,time:c.time,num:n,src:"coach"}); } });
+  var wk=curWeek(); if(wk>=1){ list=AUTO[n].map(function(c,i){ return {key:"w"+wk+"_"+n+"_"+i,type:c.type,time:shiftT(c.time,wk),num:n,src:"auto"}; }); if(wk===2){ list.push({key:"w2_"+n+"_x",type:START[2].type,time:"47:15",num:n,src:"auto"}); } }
   list=list.filter(function(c){ return cut.indexOf(c.key)===-1; });
   if(opts.goals){ list=list.filter(function(c){return c.type===START[0].type;}); }
   if(opts.short){ list=list.slice(0,2); }
   el("reelTitle").textContent = first+"'s highlight reel";
   el("reelMeta").textContent = list.length+" clip"+(list.length===1?"":"s")+" · delivered Sunday 7:00 PM";
-  if(!sent){ el("reelTitle").textContent += " (last week)"; }
+  el("reelMeta").textContent = T11.w[curWeek()] + " · " + el("reelMeta").textContent; drawWeeks();
   drawTimeline(list);
   if(opts.music){ el("reelMeta").textContent += T.music; }
   var box = el("reelClips"); box.innerHTML = "";
@@ -471,6 +480,7 @@ function renderParent(){
   });
 }
 function reportClip(key){
+  if(key.charAt(0)==="w"){ cut.push(key); render(); toast(T11.rep); return; }
   var c = clips.filter(function(x){return x.id===key;})[0];
   if(c){ c.choice=null; c.flagged=true; }
   else {
