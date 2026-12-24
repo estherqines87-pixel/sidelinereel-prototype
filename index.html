@@ -60,6 +60,19 @@
   .toast.show{opacity:1}
   footer{max-width:980px;margin:0 auto;padding:8px 20px 40px;color:var(--mute);font-size:12px}
   footer a{color:var(--mute)}
+
+  .chat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .chat h3{margin:0 0 2px;font-size:16px}
+  .log{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:190px;overflow:auto}
+  .msg{padding:8px 12px;border-radius:12px;font-size:14px;max-width:85%}
+  .msg.ai{background:#eef1f8;align-self:flex-start}
+  .msg.me{background:var(--brand);color:#fff;align-self:flex-end}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .ask{display:flex;gap:8px}
+  .ask input{flex:1;font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+  .tag2{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#ece8fb;color:#4b2fa8;margin-left:6px}
+  .badgechip{display:inline-block;background:#fff4dc;border:1px solid #f1d9a3;border-radius:999px;padding:5px 12px;font-size:13px;margin:0 6px 6px 0}
   .hide{display:none}
   @media(max-width:640px){.clip{grid-template-columns:1fr}.reelclip{grid-template-columns:80px 1fr}.reelclip .report{grid-column:1/-1}}
 </style>
@@ -88,6 +101,7 @@
       <div class="stat"><b>0</b><span>guessed by the app</span></div>
     </div>
     <div class="rule"><b>Rule:</b> the app checks the jersey number in several frames, the team colour and the lineup for this game. No face recognition. A clip is held back for review when these do not agree, when the number could match two players (like 4 and 14), or when confidence is below 85%. If you do not review a clip before Sunday 7:00 PM, it is left out of the reel. The reel still goes out on time.</div>
+    <div class="chat"><h3>Ask SidelineReel AI</h3><div class="meta" style="margin:0">Tell the AI a fact about the game in plain words. It updates the clips for you.</div><div id="coachLog" class="log"></div><div class="chips"><button onclick="coachAsk(this.textContent)">#4 did not play today</button></div><div class="ask"><input id="coachIn" placeholder="Type here, for example: #4 did not play today" onkeydown="if(event.key==='Enter')coachSend()"><button class="primary" onclick="coachSend()">Send</button></div></div>
     <div id="queue"></div>
     <div class="bar">
       <button class="primary" id="next1" onclick="go(2)">Continue to check and send</button>
@@ -132,6 +146,14 @@
         <div class="meta" id="reelMeta"></div>
         <div id="reelClips"></div>
       </div>
+      <div class="chat"><h3>Edit by chat</h3><div class="meta" style="margin:0">Tell the AI what you want. No editor needed.</div><div id="parentLog" class="log"></div>
+        <div class="chips"><button onclick="parentAsk(this.textContent)">Make it shorter</button><button onclick="parentAsk(this.textContent)">Add music</button><button onclick="parentAsk(this.textContent)">Only goals</button><button onclick="parentAsk(this.textContent)">Export video</button><button onclick="parentAsk(this.textContent)">Undo changes</button></div>
+        <div class="ask"><input id="parentIn" placeholder="Type here, for example: make it shorter" onkeydown="if(event.key==='Enter')parentSend()"><button class="primary" onclick="parentSend()">Send</button></div></div>
+      <div class="chat"><h3>Badges this game<span class="tag2">Phase 2 concept</span></h3><div class="meta">Not in this release. Shown to test the idea with a small group of parents first.</div>
+        <span class="badgechip">⚽ First goal</span><span class="badgechip">🤝 Team player</span><span class="badgechip">🔥 3 games in a row</span>
+        <div class="bar" style="margin-top:8px"><button class="ghost" onclick="shareReel()">Share reel (+10 points)</button><span class="sub" style="margin:0">Points: <b id="pts">0</b></span></div></div>
+      <div class="chat"><h3>Team parents chat<span class="tag2">Phase 2 concept</span></h3><div id="teamLog" class="log"></div>
+        <div class="ask"><input id="teamIn" placeholder="Say something to the other parents" onkeydown="if(event.key==='Enter')teamSend()"><button class="primary" onclick="teamSend()">Send</button></div></div>
     </div>
   </section>
 </main>
@@ -168,9 +190,40 @@ var AUTO = {
 var LOOKALIKE = {14:4, 4:14, 1:11, 11:1, 21:12, 12:21, 17:7, 7:17};
 var clips, sent, reported;
 
+
+var T = {"ai_title": "Ask SidelineReel AI", "ai_sub": "Tell the AI a fact about the game in plain words. It updates the clips for you.", "chip_absent": "#4 did not play today", "ph_coach": "Type here, for example: #4 did not play today", "send": "Send", "coach_hello": "Hi coach. 5 clips need you. You can tap below, or just tell me what you know.", "coach_done": "Got it. #{n} is not in today's lineup. I tagged {k} clip(s) to the other player. Please check them below. You can still change them.", "coach_none": "Got it. No waiting clips involve #{n}.", "coach_help": "Tell me a fact, like “#4 did not play today”, and I will update the clips. I never guess without you.", "p_title": "Edit by chat", "p_sub": "Tell the AI what you want. No editor needed.", "ph_parent": "Type here, for example: make it shorter", "p_hello": "Hi. This reel was cut automatically. Tell me how you want it.", "r_short": "Done. I kept the 2 best clips.", "r_music": "Done. I added an upbeat music track.", "r_goals": "Done. This reel now shows goals only.", "r_export": "Your reel is exported as an MP4 with the team logo, ready for any other editing app. (Demo: no real file.)", "r_undo": "Done. The reel is back to the automatic cut.", "r_help": "I can make it shorter, add music, keep only goals, export the video, or undo changes.", "music": " · music on", "ph2": "Phase 2 concept", "ph2_sub": "Not in this release. Shown to test the idea with a small group of parents first.", "badges": "Badges this game", "b1": "First goal", "b2": "Team player", "b3": "3 games in a row", "share": "Share reel (+10 points)", "points": "Points", "shared": "Shared. +10 points. Points can be traded for team rewards.", "team": "Team parents chat", "t1": "Coach Dana: Great game today, everyone!", "t2": "Zoe's mom: Did you see that save in the second half?", "ph_team": "Say something to the other parents", "you": "You: "};
+var coachLog, parentLog, teamLog, opts, points;
+function drawLog(id, arr){ var b=el(id); b.innerHTML=""; arr.forEach(function(m){ var d=document.createElement("div"); d.className="msg "+m.who; d.textContent=m.text; b.appendChild(d); }); b.scrollTop=b.scrollHeight; }
+function drawLogs(){ drawLog("coachLog",coachLog); drawLog("parentLog",parentLog); drawLog("teamLog",teamLog); el("pts").textContent=points; }
+function coachSend(){ var i=el("coachIn"); if(i.value.trim()){ coachAsk(i.value.trim()); i.value=""; } }
+function coachAsk(text){
+  coachLog.push({who:"me",text:text});
+  var m=text.match(/\d+/), absent=/not play|absent|did not|didn't|out today|没上|没来|缺席|不在|没有上/.test(text.toLowerCase()), reply;
+  if(m && absent){
+    var n=parseInt(m[0],10), k=0;
+    clips.forEach(function(c){ if(c.choice===null && (c.a===n||c.b===n)){ c.choice=(c.a===n?c.b:c.a); c.flagged=false; k++; } });
+    reply=(k?T.coach_done:T.coach_none).replace("{n}",n).replace("{k}",k);
+  } else { reply=T.coach_help; }
+  coachLog.push({who:"ai",text:reply}); render();
+}
+function parentSend(){ var i=el("parentIn"); if(i.value.trim()){ parentAsk(i.value.trim()); i.value=""; } }
+function parentAsk(text){
+  parentLog.push({who:"me",text:text});
+  var t=text.toLowerCase(), reply;
+  if(/undo|reset|撤销|恢复/.test(t)){ opts={short:false,music:false,goals:false}; reply=T.r_undo; }
+  else if(/short|短/.test(t)){ opts.short=true; reply=T.r_short; }
+  else if(/music|音乐/.test(t)){ opts.music=true; reply=T.r_music; }
+  else if(/goal|进球/.test(t)){ opts.goals=true; reply=T.r_goals; }
+  else if(/export|download|save|导出|下载|保存/.test(t)){ reply=T.r_export; }
+  else { reply=T.r_help; }
+  parentLog.push({who:"ai",text:reply}); render();
+}
+function shareReel(){ points+=10; drawLogs(); toast(T.shared); }
+function teamSend(){ var i=el("teamIn"); if(i.value.trim()){ teamLog.push({who:"me",text:T.you+i.value.trim()}); i.value=""; drawLogs(); } }
 function resetDemo(){
   clips = START.map(function(c){ return {id:c.id,type:c.type,time:c.time,read:c.read,conf:c.conf,a:c.a,b:c.b,why:c.why,choice:null,flagged:false}; });
   sent = false; reported = [];
+  coachLog=[{who:"ai",text:T.coach_hello}]; parentLog=[{who:"ai",text:T.p_hello}]; teamLog=[{who:"ai",text:T.t1},{who:"ai",text:T.t2}]; opts={short:false,music:false,goals:false}; points=0;
   go(1);
 }
 function el(id){ return document.getElementById(id); }
@@ -237,6 +290,7 @@ function render(){
   el("notSent").classList.toggle("hide", sent);
   el("parentArea").classList.toggle("hide", !sent);
   if(sent){ renderParent(); }
+  drawLogs();
 }
 
 function sendReels(){ sent = true; render(); toast("Reels sent to families."); }
@@ -251,8 +305,11 @@ function renderParent(){
   var list = AUTO[n].map(function(c,i){ return {key:"a"+n+"_"+i,type:c.type,time:c.time,num:n,src:"auto"}; });
   list = list.filter(function(c){ return reported.indexOf(c.key)===-1; });
   clips.forEach(function(c){ if(c.choice===n){ list.push({key:c.id,type:c.type,time:c.time,num:n,src:"coach"}); } });
+  if(opts.goals){ list=list.filter(function(c){return c.type===START[0].type;}); }
+  if(opts.short){ list=list.slice(0,2); }
   el("reelTitle").textContent = first+"'s highlight reel";
   el("reelMeta").textContent = list.length+" clip"+(list.length===1?"":"s")+" · delivered Sunday 7:00 PM";
+  if(opts.music){ el("reelMeta").textContent += T.music; }
   var box = el("reelClips"); box.innerHTML = "";
   if(!list.length){ box.innerHTML = '<p class="sub">No clips in this reel right now.</p>'; }
   list.forEach(function(c){
